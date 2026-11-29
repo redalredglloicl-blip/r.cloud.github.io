@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إدارة زينث</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: #121212; color: #f5f0e8;
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 18px; line-height: 1.6;
+  }
+  h1 { color: #FFC778; font-size: 26px; margin: 8px 0 4px; text-align: center; }
+  h2 { color: #FFC778; font-size: 21px; margin: 28px 0 10px;
+       border-bottom: 1px solid #333; padding-bottom: 6px; }
+  p.sub { text-align: center; color: #aaa; margin: 0 0 20px; font-size: 15px; }
+  .card {
+    background: #1e1e1e; border: 1px solid #333; border-radius: 14px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  label { display: block; margin-bottom: 6px; color: #ddd; font-weight: bold; }
+  input[type="password"], input[type="text"], textarea, select {
+    width: 100%; padding: 14px; font-size: 18px;
+    background: #2a2a2a; color: #fff;
+    border: 1px solid #555; border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  button {
+    width: 100%; padding: 15px; font-size: 19px; font-weight: bold;
+    background: #FFC778; color: #1a1a1a;
+    border: none; border-radius: 12px; cursor: pointer;
+    margin-bottom: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { opacity: 0.75; }
+  button.secondary {
+    background: #2a2a2a; color: #FFC778;
+    border: 1px solid #FFC778;
+  }
+  button.danger { background: #5a1f1f; color: #ffb3b3; border: 1px solid #7a2e2e; }
+  button.small { width: auto; padding: 9px 16px; font-size: 16px; margin: 4px 4px 4px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row button { flex: 1 1 auto; }
+  .msg { padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 17px; display: none; }
+  .msg.error { display: block; background: #3a1d1d; color: #ffb3b3; border: 1px solid #7a2e2e; }
+  .msg.ok { display: block; background: #1d3a24; color: #a8e6b3; border: 1px solid #2e7a3e; }
+  .msg.info { display: block; background: #2a2a2a; color: #FFC778; border: 1px solid #555; }
+  .hidden { display: none !important; }
+  .code-row {
+    background: #262626; border: 1px solid #3a3a3a; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px; font-size: 16px;
+  }
+  .code-row .hash { font-family: monospace; direction: ltr; unicode-bidi: embed; color: #FFC778; font-size: 17px; }
+  .code-row .line { margin: 3px 0; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+  .badge.on { background: #1d3a24; color: #a8e6b3; }
+  .badge.off { background: #3a1d1d; color: #ffb3b3; }
+  .badge.expired { background: #3a2f1d; color: #ffd9a0; }
+  .new-code {
+    text-align: center; font-size: 34px; font-weight: bold; letter-spacing: 3px;
+    color: #FFC778; background: #262626; border: 2px dashed #FFC778;
+    border-radius: 12px; padding: 18px 10px; margin: 12px 0; direction: ltr;
+  }
+  .warn { color: #ffb3b3; font-size: 15px; text-align: center; }
+  .empty { color: #999; text-align: center; padding: 14px 0; }
+  .durations { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .durations label {
+    flex: 1 1 40%; margin: 0; padding: 12px 6px; text-align: center;
+    background: #2a2a2a; border: 1px solid #555; border-radius: 10px;
+    font-weight: normal; cursor: pointer;
+  }
+  .durations input { display: none; }
+  .durations input:checked + span { color: #FFC778; font-weight: bold; }
+  .durations label:has(input:checked) { border-color: #FFC778; background: #33291a; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { flex: 1; padding: 11px 4px; font-size: 16px; margin-bottom: 0;
+    background: #2a2a2a; color: #ddd; border: 1px solid #555; }
+  .tabs button.active { background: #33291a; color: #FFC778; border-color: #FFC778; }
+  .stats { display: flex; gap: 8px; margin-bottom: 12px; }
+  .stat { flex: 1; background: #262626; border: 1px solid #3a3a3a; border-radius: 10px;
+    padding: 10px 4px; text-align: center; }
+  .stat b { display: block; font-size: 24px; color: #FFC778; }
+  .stat span { font-size: 14px; color: #aaa; }
+  .code-big { font-size: 26px; font-weight: bold; letter-spacing: 2px; color: #FFC778;
+    direction: ltr; text-align: right; unicode-bidi: embed; }
+  .code-hash-small { font-family: monospace; font-size: 12px; color: #777; direction: ltr; text-align: right; }
+  .extend-row { margin-top: 8px; }
+  .mode-label { font-size: 15px; color: #FFC778; margin-bottom: 8px; }
+  .hist-row { background: #262626; border: 1px solid #3a3a3a; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px; font-size: 16px; }
+  .hist-row .date { color: #999; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>إدارة زينث</h1>
+<p class="sub">صفحة الأدمن — أكواد التفعيل والإعلانات</p>
+
+<!-- ===== بوابة كلمة السر ===== -->
+<div id="gate" class="card">
+  <label for="pw">كلمة السر</label>
+  <input type="password" id="pw" placeholder="اكتب كلمة السر" autocomplete="current-password">
+  <button id="unlockBtn" type="button">دخول</button>
+  <div id="gateMsg" class="msg"></div>
+</div>
+
+<!-- ===== لوحة الأدمن ===== -->
+<div id="admin" class="hidden">
+
+  <div id="statusMsg" class="msg"></div>
+
+  <!-- إنشاء كود جديد -->
+  <h2>كود جديد</h2>
+  <div class="card">
+    <label>مدة الكود</label>
+    <div class="durations">
+      <label><input type="radio" name="dur" value="1" checked><span>يوم واحد</span></label>
+      <label><input type="radio" name="dur" value="2"><span>يومين</span></label>
+      <label><input type="radio" name="dur" value="7"><span>7 أيام</span></label>
+      <label><input type="radio" name="dur" value="0"><span>بلا مدة</span></label>
+    </div>
+    <label for="codeLabel">ملاحظة / اسم (اختياري) — مثلاً: كود أحمد</label>
+    <input type="text" id="codeLabel" placeholder="اسم أو ملاحظة للكود" maxlength="60">
+    <button id="createBtn" type="button">سوّي كود جديد</button>
+    <div id="newCodeBox" class="hidden">
+      <div class="new-code" id="newCodeText"></div>
+      <p class="warn">هذا الكود يظهر مرة وحدة بس — انسخه هسه، لأن ما راح يظهر مرة ثانية.</p>
+      <button id="copyBtn" type="button" class="secondary">انسخ الكود</button>
+      <button id="hideCodeBtn" type="button" class="secondary">أخفيه</button>
+    </div>
+  </div>
+
+  <!-- قائمة الأكواد -->
+  <h2>كل الأكواد <span id="codeCount"></span></h2>
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="statTotal">0</b><span>المجموع</span></div>
+      <div class="stat"><b id="statActive">0</b><span>شغّال</span></div>
+      <div class="stat"><b id="statUsed">0</b><span>مستخدم</span></div>
+    </div>
+    <div class="tabs" id="codeTabs">
+      <button type="button" data-filter="all" class="active">الكل</button>
+      <button type="button" data-filter="on">شغّال</button>
+      <button type="button" data-filter="off">مطفي</button>
+      <button type="button" data-filter="expired">منتهي</button>
+    </div>
+    <button id="refreshBtn" type="button" class="secondary">حدّث القائمة</button>
+    <div id="codeList"><p class="empty">جارِ التحميل...</p></div>
+  </div>
+
+  <!-- الإعلانات -->
+  <h2>الإعلان</h2>
+  <div class="card">
+    <div id="currentAnnBox" class="hidden">
+      <label>الإعلان الحالي</label>
+      <p id="currentAnnText" style="background:#262626;border:1px solid #3a3a3a;border-radius:10px;padding:12px;margin:0 0 12px;"></p>
+      <button id="editAnnBtn" type="button" class="secondary">عدّل الإعلان</button>
+    </div>
+    <p id="noAnnText" class="empty">ما كو إعلان حالياً</p>
+    <div id="annModeLabel" class="mode-label hidden"></div>
+    <label for="annText">نص الإعلان</label>
+    <textarea id="annText" placeholder="اكتب نص الإعلان هنا..."></textarea>
+    <button id="sendAnnBtn" type="button">إرسال الإعلان</button>
+    <button id="cancelEditAnnBtn" type="button" class="secondary hidden">إلغاء التعديل</button>
+    <button id="clearAnnBtn" type="button" class="danger">مسح الإعلان</button>
+  </div>
+
+  <!-- الإعلانات السابقة -->
+  <h2>الإعلانات السابقة</h2>
+  <div class="card">
+    <button id="refreshHistBtn" type="button" class="secondary">حدّث القائمة</button>
+    <div id="histList"><p class="empty">جارِ التحميل...</p></div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* رابط قاعدة البيانات — هذا هو الاتصال الخارجي الوحيد بالصفحة */
+var BASE = "https://spychat-4f8d5-default-rtdb.firebaseio.com";
+
+var gateEl = document.getElementById("gate");
+var adminEl = document.getElementById("admin");
+var gateMsgEl = document.getElementById("gateMsg");
+var statusMsgEl = document.getElementById("statusMsg");
+var pwInput = document.getElementById("pw");
+var codeListEl = document.getElementById("codeList");
+var codeCountEl = document.getElementById("codeCount");
+var newCodeBox = document.getElementById("newCodeBox");
+var newCodeText = document.getElementById("newCodeText");
+var annTextInput = document.getElementById("annText");
+var currentAnnBox = document.getElementById("currentAnnBox");
+var currentAnnText = document.getElementById("currentAnnText");
+var noAnnText = document.getElementById("noAnnText");
+var codeLabelInput = document.getElementById("codeLabel");
+var statTotalEl = document.getElementById("statTotal");
+var statActiveEl = document.getElementById("statActive");
+var statUsedEl = document.getElementById("statUsed");
+var codeTabsEl = document.getElementById("codeTabs");
+var annModeLabel = document.getElementById("annModeLabel");
+var sendAnnBtn = document.getElementById("sendAnnBtn");
+var cancelEditAnnBtn = document.getElementById("cancelEditAnnBtn");
+var histListEl = document.getElementById("histList");
+
+/* كل الأكواد المحملة + الفلتر الحالي + الإعلان الحالي ووضع التعديل */
+var allCodesData = {};
+var codeFilter = "all";
+var currentAnn = null;
+var editingAnnId = null;
+
+/* آخر كود مولّد — ينحفظ بالذاكرة بس، وينمسح من أول ما تخفيه أو تسكر الصفحة.
+   ما ينحفظ بأي مكان ثاني أبداً. */
+var lastPlainCode = null;
+
+var SERVER_ERR = "ما قدرت أوصل للسيرفر، تأكد من النت وحاول مرة ثانية";
+
+function showMsg(el, text, kind) {
+  el.textContent = text;
+  el.className = "msg " + kind;
+}
+function hideMsg(el) {
+  el.className = "msg";
+  el.textContent = "";
+}
+function showStatus(text, kind) { showMsg(statusMsgEl, text, kind); }
+
+/* تهريب نص قبل ما ينحط بـ innerHTML — حتى ما ينكسر العرض */
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/* هاش SHA-256 لأي نص — يرجع الهكس بحروف صغيرة */
+async function sha256hex(text) {
+  var data = new TextEncoder().encode(text);
+  var buf = await crypto.subtle.digest("SHA-256", data);
+  var bytes = new Uint8Array(buf);
+  var out = "";
+  for (var i = 0; i < bytes.length; i++) {
+    out += ("0" + bytes[i].toString(16)).slice(-2);
+  }
+  return out;
+}
+
+/* تنسيق التاريخ من يونكس ثواني — يوم/شهر/سنة ساعة:دقيقة */
+function fmtDate(unixSec) {
+  if (!unixSec) return "";
+  var d = new Date(unixSec * 1000);
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() +
+         " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+/* جلب JSON من فايربيس — يرمي خطأ إذا ما وصل أو الرد مو تمام */
+async function fbGet(path) {
+  var res = await fetch(BASE + path + ".json");
+  if (!res.ok) throw new Error("bad status " + res.status);
+  return await res.json();
+}
+async function fbPut(path, obj) {
+  var res = await fetch(BASE + path + ".json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(obj)
+  });
+  if (!res.ok) throw new Error("bad status " + res.status);
+  return await res.json();
+}
+async function fbPatch(path, obj) {
+  var res = await fetch(BASE + path + ".json", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(obj)
+  });
+  if (!res.ok) throw new Error("bad status " + res.status);
+  return await res.json();
+}
+async function fbDelete(path) {
+  var res = await fetch(BASE + path + ".json", { method: "DELETE" });
+  if (!res.ok) throw new Error("bad status " + res.status);
+  return await res.json();
+}
+
+/* ===== 1) بوابة كلمة السر ===== */
+var savedPasswordHash = null;
+
+async function loadPasswordHash() {
+  try {
+    var v = await fbGet("/admin/passwordSha256");
+    if (typeof v === "string" && v.trim() !== "") {
+      savedPasswordHash = v.trim().toLowerCase();
+    } else {
+      savedPasswordHash = null;
+      showMsg(gateMsgEl, "كلمة السر مو مضبوطة بعد — لازم تتضبط من فايربيس أول مرة", "info");
+    }
+  } catch (e) {
+    showMsg(gateMsgEl, SERVER_ERR, "error");
+  }
+}
+
+document.getElementById("unlockBtn").addEventListener("click", async function () {
+  var typed = pwInput.value;
+  if (!typed) { showMsg(gateMsgEl, "اكتب كلمة السر أولاً", "error"); return; }
+  if (!savedPasswordHash) {
+    showMsg(gateMsgEl, "كلمة السر مو مضبوطة بعد — لازم تتضبط من فايربيس أول مرة", "info");
+    return;
+  }
+  var h;
+  try {
+    h = await sha256hex(typed);
+  } catch (e) {
+    showMsg(gateMsgEl, "المتصفح ما يدعم هاي الطريقة — جرّب سفاري أحدث", "error");
+    return;
+  }
+  pwInput.value = "";
+  if (h === savedPasswordHash) {
+    gateEl.classList.add("hidden");
+    adminEl.classList.remove("hidden");
+    loadCodes();
+    loadAnnouncement();
+    loadHistory();
+  } else {
+    showMsg(gateMsgEl, "كلمة السر غلط", "error");
+  }
+});
+pwInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("unlockBtn").click();
+});
+
+/* ===== 2) إنشاء كود جديد ===== */
+/* حروف واضحة بس — بدون 0 و O و 1 و I و L حتى ما يلتبس */
+var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function randomCode() {
+  var arr = new Uint32Array(8);
+  crypto.getRandomValues(arr);
+  var s = "";
+  for (var i = 0; i < 8; i++) s += CODE_CHARS[arr[i] % CODE_CHARS.length];
+  return s.slice(0, 4) + "-" + s.slice(4);
+}
+
+function normalizeCode(code) {
+  return code.toUpperCase().replace(/[-\s]/g, "");
+}
+
+document.getElementById("createBtn").addEventListener("click", async function () {
+  hideMsg(statusMsgEl);
+  var durDays = parseInt(document.querySelector('input[name="dur"]:checked').value, 10);
+  var code = randomCode();
+  var now = Math.floor(Date.now() / 1000);
+  var expiresAt = durDays === 0 ? 0 : now + durDays * 24 * 60 * 60;
+  var hash;
+  try {
+    hash = await sha256hex(normalizeCode(code));
+  } catch (e) {
+    showStatus("المتصفح ما يدعم هاي الطريقة — جرّب سفاري أحدث", "error");
+    return;
+  }
+  var record = { status: "active", expiresAt: expiresAt, usedBy: null, createdAt: now, code: code };
+  var label = codeLabelInput.value.trim();
+  if (label) record.label = label;
+  try {
+    await fbPut("/activation-codes/" + hash, record);
+  } catch (e) {
+    showStatus(SERVER_ERR, "error");
+    return;
+  }
+  /* الكود يظهر مرة وحدة بس — بالذاكرة بس، وما ينحفظ بأي مكان */
+  lastPlainCode = code;
+  newCodeText.textContent = code;
+  newCodeBox.classList.remove("hidden");
+  codeLabelInput.value = "";
+  showStatus("تم إنشاء الكود — انسخه هسه", "ok");
+  loadCodes();
+});
+
+document.getElementById("copyBtn").addEventListener("click", async function () {
+  if (!lastPlainCode) return;
+  try {
+    await navigator.clipboard.writeText(lastPlainCode);
+    showStatus("تم نسخ الكود", "ok");
+  } catch (e) {
+    /* بديل للمتصفحات القديمة */
+    var ta = document.createElement("textarea");
+    ta.value = lastPlainCode;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showStatus("تم نسخ الكود", "ok"); }
+    catch (e2) { showStatus("ما قدرت أنسخ — انسخه بإيدك من الشاشة", "error"); }
+    document.body.removeChild(ta);
+  }
+});
+
+document.getElementById("hideCodeBtn").addEventListener("click", function () {
+  lastPlainCode = null;
+  newCodeText.textContent = "";
+  newCodeBox.classList.add("hidden");
+});
+
+/* ===== 3) قائمة كل الأكواد ===== */
+function isExpired(r, now) {
+  return r.expiresAt && r.expiresAt > 0 && r.expiresAt < now;
+}
+/* الانتهاء بكلمات واضحة بدل التاريخ الخام بس */
+function expiryText(r, now) {
+  if (!r.expiresAt || r.expiresAt === 0) return "بلا مدة";
+  if (r.expiresAt < now) return "منتهي (" + fmtDate(r.expiresAt) + ")";
+  var diffDays = Math.ceil((r.expiresAt - now) / (24 * 60 * 60));
+  var words;
+  if (diffDays <= 1) words = "ينتهي اليوم";
+  else if (diffDays === 2) words = "ينتهي بعد يومين";
+  else if (diffDays <= 10) words = "ينتهي بعد " + diffDays + " أيام";
+  else words = "ينتهي بعد " + diffDays + " يوم";
+  return words + " (" + fmtDate(r.expiresAt) + ")";
+}
+
+async function loadCodes() {
+  codeListEl.innerHTML = "<p class=\"empty\">جارِ التحميل...</p>";
+  var data;
+  try {
+    data = await fbGet("/activation-codes");
+  } catch (e) {
+    codeListEl.innerHTML = "<p class=\"empty\">" + SERVER_ERR + "</p>";
+    return;
+  }
+  allCodesData = data || {};
+  renderCodes();
+}
+
+function renderCodes() {
+  var keys = Object.keys(allCodesData);
+  var now = Math.floor(Date.now() / 1000);
+  /* الإحصائيات */
+  var activeCount = 0, usedCount = 0;
+  keys.forEach(function (h) {
+    var r = allCodesData[h] || {};
+    if (r.status === "active" && !isExpired(r, now)) activeCount++;
+    if (r.usedBy) usedCount++;
+  });
+  statTotalEl.textContent = keys.length;
+  statActiveEl.textContent = activeCount;
+  statUsedEl.textContent = usedCount;
+  if (keys.length === 0) {
+    codeCountEl.textContent = "";
+    codeListEl.innerHTML = "<p class=\"empty\">ما كو أكواد بعد</p>";
+    return;
+  }
+  keys.sort(function (a, b) {
+    return (allCodesData[b].createdAt || 0) - (allCodesData[a].createdAt || 0);
+  });
+  var shown = keys.filter(function (hash) {
+    var r = allCodesData[hash] || {};
+    if (codeFilter === "on") return r.status === "active" && !isExpired(r, now);
+    if (codeFilter === "off") return r.status !== "active";
+    if (codeFilter === "expired") return isExpired(r, now);
+    return true;
+  });
+  codeCountEl.textContent = "(" + shown.length + " من " + keys.length + ")";
+  if (shown.length === 0) {
+    codeListEl.innerHTML = "<p class=\"empty\">ما كو أكواد بهذا التصنيف</p>";
+    return;
+  }
+  var html = "";
+  shown.forEach(function (hash) {
+    var r = allCodesData[hash] || {};
+    var active = r.status === "active";
+    var expired = isExpired(r, now);
+    var statusBadge = active
+      ? (expired ? '<span class="badge expired">منتهي</span>' : '<span class="badge on">شغّال</span>')
+      : '<span class="badge off">مطفي</span>';
+    var used = r.usedBy ? "مستخدم على تلفون" : "ما مستخدم بعد";
+    var created = r.createdAt ? fmtDate(r.createdAt) : "—";
+    var labelLine = r.label ? '<div class="line">الملاحظة: ' + esc(r.label) + "</div>" : "";
+    /* الكود بالنص الواضح بخط كبير؛ إذا ما كو حقل code (كود قديم)
+       نعرض الهاش المختصر كبديل. الهاش الكامل ما يظهر أبداً. */
+    var plain = r.code ? String(r.code) : "";
+    var codeMain = plain
+      ? '<div class="code-big">' + esc(plain) + "</div>"
+      : '<div class="code-big">' + hash.slice(0, 8) + "...</div>";
+    var hashSmall = plain
+      ? '<div class="code-hash-small">' + hash.slice(0, 12) + "...</div>"
+      : "";
+    html += '<div class="code-row">' +
+      codeMain + hashSmall +
+      '<div class="line">' + statusBadge + "</div>" +
+      labelLine +
+      '<div class="line">الانتهاء: ' + expiryText(r, now) + "</div>" +
+      '<div class="line">' + used + "</div>" +
+      '<div class="line">أُنشئ: ' + created + "</div>" +
+      '<div>' +
+        (plain ? '<button type="button" class="small secondary" data-act="copy" data-code="' + esc(plain) + '">انسخ</button>' : "") +
+        (active
+          ? '<button type="button" class="small secondary" data-act="off" data-hash="' + hash + '">طفي</button>'
+          : '<button type="button" class="small secondary" data-act="on" data-hash="' + hash + '">شغّل</button>') +
+        '<button type="button" class="small secondary" data-act="extend" data-hash="' + hash + '">مدّد</button>' +
+        '<button type="button" class="small danger" data-act="del" data-hash="' + hash + '">احذف</button>' +
+      "</div>" +
+      '<div class="extend-row hidden" id="ext-' + hash + '">' +
+        '<button type="button" class="small secondary" data-ext="1" data-hash="' + hash + '">يوم واحد</button>' +
+        '<button type="button" class="small secondary" data-ext="2" data-hash="' + hash + '">يومين</button>' +
+        '<button type="button" class="small secondary" data-ext="7" data-hash="' + hash + '">أسبوع</button>' +
+        '<button type="button" class="small secondary" data-ext="0" data-hash="' + hash + '">بلا مدة</button>' +
+      "</div></div>";
+  });
+  codeListEl.innerHTML = html;
+}
+
+/* تبويبات الفلتر فوق القائمة */
+codeTabsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-filter]");
+  if (!btn) return;
+  codeFilter = btn.getAttribute("data-filter");
+  var tabs = codeTabsEl.querySelectorAll("button[data-filter]");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("active", tabs[i] === btn);
+  renderCodes();
+});
+
+document.getElementById("refreshBtn").addEventListener("click", function () {
+  hideMsg(statusMsgEl);
+  loadCodes();
+});
+
+/* ===== 4) إجراءات على الكود — انسخ / طفي / شغّل / مدّد / احذف ===== */
+codeListEl.addEventListener("click", async function (e) {
+  /* أزرار التمديد داخل صف الكود */
+  var extBtn = e.target.closest("button[data-ext]");
+  if (extBtn) {
+    var days = parseInt(extBtn.getAttribute("data-ext"), 10);
+    var h2 = extBtn.getAttribute("data-hash");
+    var now2 = Math.floor(Date.now() / 1000);
+    var newExp = days === 0 ? 0 : now2 + days * 24 * 60 * 60;
+    hideMsg(statusMsgEl);
+    try {
+      await fbPatch("/activation-codes/" + h2, { expiresAt: newExp });
+      showStatus("تم تمديد الكود", "ok");
+      loadCodes();
+    } catch (err) {
+      showStatus(SERVER_ERR, "error");
+    }
+    return;
+  }
+  var btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  var act = btn.getAttribute("data-act");
+  var hash = btn.getAttribute("data-hash");
+  hideMsg(statusMsgEl);
+  try {
+    if (act === "copy") {
+      var code = btn.getAttribute("data-code") || "";
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        showStatus("تم نسخ الكود", "ok");
+      } catch (e2) {
+        var ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showStatus("تم نسخ الكود", "ok"); }
+        catch (e3) { showStatus("ما قدرت أنسخ — انسخه بإيدك من الشاشة", "error"); }
+        document.body.removeChild(ta);
+      }
+      return;
+    }
+    if (act === "extend") {
+      var row = document.getElementById("ext-" + hash);
+      if (row) row.classList.toggle("hidden");
+      return;
+    }
+    if (act === "off") {
+      await fbPatch("/activation-codes/" + hash, { status: "disabled" });
+      showStatus("تم إطفاء الكود", "ok");
+    } else if (act === "on") {
+      await fbPatch("/activation-codes/" + hash, { status: "active" });
+      showStatus("تم تشغيل الكود", "ok");
+    } else if (act === "del") {
+      if (!window.confirm("متأكد تريد تحذف هذا الكود؟ ما يرجع بعد الحذف.")) return;
+      await fbDelete("/activation-codes/" + hash);
+      showStatus("تم حذف الكود", "ok");
+    }
+    loadCodes();
+  } catch (err) {
+    showStatus(SERVER_ERR, "error");
+  }
+});
+
+/* ===== 5) الإعلانات — إرسال جديد / تعديل الحالي / مسح ===== */
+function setAnnEditMode(on) {
+  editingAnnId = on ? (currentAnn ? currentAnn.id : null) : null;
+  if (on) {
+    annModeLabel.textContent = "وضع التعديل — التعديل يصلّح النص بس، وما يرسل الإعلان من جديد للي شافوه";
+    annModeLabel.classList.remove("hidden");
+    sendAnnBtn.textContent = "حفظ التعديل";
+    cancelEditAnnBtn.classList.remove("hidden");
+  } else {
+    annModeLabel.classList.add("hidden");
+    sendAnnBtn.textContent = "إرسال الإعلان";
+    cancelEditAnnBtn.classList.add("hidden");
+  }
+}
+
+async function loadAnnouncement() {
+  var data;
+  try {
+    data = await fbGet("/announcements/current");
+  } catch (e) {
+    showStatus(SERVER_ERR, "error");
+    return;
+  }
+  currentAnn = (data && data.text) ? data : null;
+  if (currentAnn) {
+    currentAnnText.textContent = currentAnn.text;
+    currentAnnBox.classList.remove("hidden");
+    noAnnText.classList.add("hidden");
+  } else {
+    currentAnnBox.classList.add("hidden");
+    noAnnText.classList.remove("hidden");
+    if (editingAnnId) setAnnEditMode(false);
+  }
+}
+
+document.getElementById("editAnnBtn").addEventListener("click", function () {
+  if (!currentAnn) return;
+  annTextInput.value = currentAnn.text;
+  setAnnEditMode(true);
+  annTextInput.focus();
+});
+
+cancelEditAnnBtn.addEventListener("click", function () {
+  annTextInput.value = "";
+  setAnnEditMode(false);
+});
+
+sendAnnBtn.addEventListener("click", async function () {
+  var text = annTextInput.value.trim();
+  if (!text) { showStatus("اكتب نص الإعلان أولاً", "error"); return; }
+  var now = Math.floor(Date.now() / 1000);
+  hideMsg(statusMsgEl);
+  try {
+    if (editingAnnId && currentAnn && currentAnn.id === editingAnnId) {
+      /* تعديل: نفس المعرف حتى ما ينعاد الإعلان للي شافوه */
+      await fbPut("/announcements/current", {
+        id: currentAnn.id, text: text,
+        createdAt: currentAnn.createdAt || now, updatedAt: now
+      });
+      showStatus("تم حفظ التعديل", "ok");
+    } else {
+      /* إعلان جديد: معرف جديد حتى يشوفه الكل، ونسخة بالأرشيف */
+      var id = "ann-" + now + "-" + Math.floor(Math.random() * 1000000);
+      var rec = { id: id, text: text, createdAt: now };
+      await fbPut("/announcements/current", rec);
+      await fbPut("/announcements/history/" + id, rec);
+      showStatus("تم إرسال الإعلان", "ok");
+    }
+  } catch (e) {
+    showStatus(SERVER_ERR, "error");
+    return;
+  }
+  annTextInput.value = "";
+  setAnnEditMode(false);
+  loadAnnouncement();
+  loadHistory();
+});
+
+document.getElementById("clearAnnBtn").addEventListener("click", async function () {
+  if (!window.confirm("متأكد تريد تمسح الإعلان الحالي؟")) return;
+  try {
+    await fbDelete("/announcements/current");
+  } catch (e) {
+    showStatus(SERVER_ERR, "error");
+    return;
+  }
+  setAnnEditMode(false);
+  annTextInput.value = "";
+  showStatus("تم مسح الإعلان", "ok");
+  loadAnnouncement();
+});
+
+/* ===== 6) أرشيف الإعلانات السابقة ===== */
+async function loadHistory() {
+  histListEl.innerHTML = "<p class=\"empty\">جارِ التحميل...</p>";
+  var data;
+  try {
+    data = await fbGet("/announcements/history");
+  } catch (e) {
+    histListEl.innerHTML = "<p class=\"empty\">" + SERVER_ERR + "</p>";
+    return;
+  }
+  if (!data || Object.keys(data).length === 0) {
+    histListEl.innerHTML = "<p class=\"empty\">ما كو إعلانات سابقة بعد</p>";
+    return;
+  }
+  var keys = Object.keys(data).sort(function (a, b) {
+    return (data[b].createdAt || 0) - (data[a].createdAt || 0);
+  });
+  var html = "";
+  keys.forEach(function (id) {
+    var r = data[id] || {};
+    html += '<div class="hist-row">' +
+      '<div>' + esc(r.text || "") + "</div>" +
+      '<div class="date">' + (r.createdAt ? fmtDate(r.createdAt) : "—") + "</div>" +
+      '<div>' +
+        '<button type="button" class="small secondary" data-hact="resend" data-hid="' + esc(id) + '">إعادة إرسال</button>' +
+        '<button type="button" class="small danger" data-hact="del" data-hid="' + esc(id) + '">احذف</button>' +
+      "</div></div>";
+  });
+  histListEl.innerHTML = html;
+}
+
+histListEl.addEventListener("click", async function (e) {
+  var btn = e.target.closest("button[data-hact]");
+  if (!btn) return;
+  var hact = btn.getAttribute("data-hact");
+  var hid = btn.getAttribute("data-hid");
+  hideMsg(statusMsgEl);
+  try {
+    if (hact === "del") {
+      if (!window.confirm("متأكد تريد تحذف هذا الإعلان من الأرشيف؟")) return;
+      await fbDelete("/announcements/history/" + hid);
+      showStatus("تم حذف الإعلان من الأرشيف", "ok");
+    } else if (hact === "resend") {
+      var data = await fbGet("/announcements/history/" + hid);
+      var text = data && data.text ? data.text : "";
+      if (!text) { showStatus("هذا الإعلان ما بيه نص", "error"); return; }
+      var now = Math.floor(Date.now() / 1000);
+      var newId = "ann-" + now + "-" + Math.floor(Math.random() * 1000000);
+      var rec = { id: newId, text: text, createdAt: now };
+      await fbPut("/announcements/current", rec);
+      await fbPut("/announcements/history/" + newId, rec);
+      showStatus("تمت إعادة إرسال الإعلان", "ok");
+    }
+    loadAnnouncement();
+    loadHistory();
+  } catch (err) {
+    showStatus(SERVER_ERR, "error");
+  }
+});
+
+document.getElementById("refreshHistBtn").addEventListener("click", function () {
+  hideMsg(statusMsgEl);
+  loadHistory();
+});
+
+/* أول شي: جيب هاش كلمة السر من فايربيس */
+loadPasswordHash();
+</script>
+</body>
+</html>
