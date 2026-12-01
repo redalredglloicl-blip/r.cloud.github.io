@@ -59,6 +59,8 @@
   .badge.on { background: #1d3a24; color: #a8e6b3; }
   .badge.off { background: #3a1d1d; color: #ffb3b3; }
   .badge.expired { background: #3a2f1d; color: #ffd9a0; }
+  .badge.admin { background: #33291a; color: #FFC778; }
+  .badge.user { background: #2a2a2a; color: #aaa; }
   .new-code {
     text-align: center; font-size: 34px; font-weight: bold; letter-spacing: 3px;
     color: #FFC778; background: #262626; border: 2px dashed #FFC778;
@@ -121,6 +123,11 @@
       <label><input type="radio" name="dur" value="2"><span>يومين</span></label>
       <label><input type="radio" name="dur" value="7"><span>7 أيام</span></label>
       <label><input type="radio" name="dur" value="0"><span>بلا مدة</span></label>
+    </div>
+    <label>نوع الكود</label>
+    <div class="durations">
+      <label><input type="radio" name="role" value="user" checked><span>عادي</span></label>
+      <label><input type="radio" name="role" value="admin"><span>أدمن</span></label>
     </div>
     <label for="codeLabel">ملاحظة / اسم (اختياري) — مثلاً: كود أحمد</label>
     <input type="text" id="codeLabel" placeholder="اسم أو ملاحظة للكود" maxlength="60">
@@ -362,6 +369,9 @@ document.getElementById("createBtn").addEventListener("click", async function ()
     return;
   }
   var record = { status: "active", expiresAt: expiresAt, usedBy: null, createdAt: now, code: code };
+  /* نوع الكود — عادي افتراضياً، وأدمن يقدر ينشر بالمتجر */
+  var role = document.querySelector('input[name="role"]:checked').value;
+  record.role = (role === "admin") ? "admin" : "user";
   var label = codeLabelInput.value.trim();
   if (label) record.label = label;
   try {
@@ -375,7 +385,7 @@ document.getElementById("createBtn").addEventListener("click", async function ()
   newCodeText.textContent = code;
   newCodeBox.classList.remove("hidden");
   codeLabelInput.value = "";
-  showStatus("تم إنشاء الكود — انسخه هسه", "ok");
+  showStatus((record.role === "admin" ? "تم إنشاء كود أدمن — انسخه هسه" : "تم إنشاء الكود — انسخه هسه"), "ok");
   loadCodes();
 });
 
@@ -473,6 +483,11 @@ function renderCodes() {
     var statusBadge = active
       ? (expired ? '<span class="badge expired">منتهي</span>' : '<span class="badge on">شغّال</span>')
       : '<span class="badge off">مطفي</span>';
+    /* نوع الكود — الكود القديم اللي ما بيه حقل role ينحسب عادي */
+    var isAdminCode = r.role === "admin";
+    var roleBadge = isAdminCode
+      ? '<span class="badge admin">أدمن</span>'
+      : '<span class="badge user">عادي</span>';
     var used = r.usedBy ? "مستخدم على تلفون" : "ما مستخدم بعد";
     var created = r.createdAt ? fmtDate(r.createdAt) : "—";
     var labelLine = r.label ? '<div class="line">الملاحظة: ' + esc(r.label) + "</div>" : "";
@@ -487,7 +502,7 @@ function renderCodes() {
       : "";
     html += '<div class="code-row">' +
       codeMain + hashSmall +
-      '<div class="line">' + statusBadge + "</div>" +
+      '<div class="line">' + statusBadge + " " + roleBadge + "</div>" +
       labelLine +
       '<div class="line">الانتهاء: ' + expiryText(r, now) + "</div>" +
       '<div class="line">' + used + "</div>" +
@@ -497,6 +512,9 @@ function renderCodes() {
         (active
           ? '<button type="button" class="small secondary" data-act="off" data-hash="' + hash + '">طفي</button>'
           : '<button type="button" class="small secondary" data-act="on" data-hash="' + hash + '">شغّل</button>') +
+        (isAdminCode
+          ? '<button type="button" class="small secondary" data-act="makeuser" data-hash="' + hash + '">اجعله عادي</button>'
+          : '<button type="button" class="small secondary" data-act="makeadmin" data-hash="' + hash + '">اجعله أدمن</button>') +
         '<button type="button" class="small secondary" data-act="extend" data-hash="' + hash + '">مدّد</button>' +
         '<button type="button" class="small danger" data-act="del" data-hash="' + hash + '">احذف</button>' +
       "</div>" +
@@ -525,7 +543,7 @@ document.getElementById("refreshBtn").addEventListener("click", function () {
   loadCodes();
 });
 
-/* ===== 4) إجراءات على الكود — انسخ / طفي / شغّل / مدّد / احذف ===== */
+/* ===== 4) إجراءات على الكود — انسخ / طفي / شغّل / مدّد / احذف / غيّر النوع ===== */
 codeListEl.addEventListener("click", async function (e) {
   /* أزرار التمديد داخل صف الكود */
   var extBtn = e.target.closest("button[data-ext]");
@@ -578,6 +596,12 @@ codeListEl.addEventListener("click", async function (e) {
     } else if (act === "on") {
       await fbPatch("/activation-codes/" + hash, { status: "active" });
       showStatus("تم تشغيل الكود", "ok");
+    } else if (act === "makeadmin") {
+      await fbPatch("/activation-codes/" + hash, { role: "admin" });
+      showStatus("صار الكود أدمن", "ok");
+    } else if (act === "makeuser") {
+      await fbPatch("/activation-codes/" + hash, { role: "user" });
+      showStatus("صار الكود عادي", "ok");
     } else if (act === "del") {
       if (!window.confirm("متأكد تريد تحذف هذا الكود؟ ما يرجع بعد الحذف.")) return;
       await fbDelete("/activation-codes/" + hash);
