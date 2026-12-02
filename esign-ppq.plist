@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>assets</key>
+			<array>
+				<dict>
+					<key>kind</key>
+					<string>software-package</string>
+					<key>url</key>
+					<string>https://muse.ai/files/1277835082090477/2280331569565029/xyqrpxcvjhpjm667jtu9bj0s/esign-ppq.ipa</string>
+				</dict>
+			</array>
+			<key>metadata</key>
+			<dict>
+				<key>bundle-identifier</key>
+				<string>dev.esignreborn.app.EI4GLK</string>
+				<key>bundle-version</key>
+				<string>7.1.0</string>
+				<key>kind</key>
+				<string>software</string>
+				<key>title</key>
+				<string>ESign Reborn</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
