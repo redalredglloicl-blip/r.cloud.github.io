@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>assets</key>
+			<array>
+				<dict>
+					<key>kind</key>
+					<string>software-package</string>
+					<key>url</key>
+					<string>https://01a22e9a-16c6-7181-b635-6bc936866c8c.gva2b.swisstransfer.infomaniak.cloud/01a23948-e344-7dce-b786-09e0d70fb26e/01a23948-e349-7add-a143-9b281d0f0844?response-content-disposition=attachment%3B%20filename%3DZenith-2.63-resigned.ipa&amp;response-content-type=application%2Foctet-stream&amp;X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&amp;X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=BxMkfcqw8oYDsy3qSehMSYgGPQpvG0FX%2F20261203%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261203T003317Z&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Expires=3600&amp;X-Amz-Signature=ddce2ef204a8ef486a6562b1d769af183f2903240d1340941231a1991d90f393</string>
+				</dict>
+			</array>
+			<key>metadata</key>
+			<dict>
+				<key>bundle-identifier</key>
+				<string>app.libra5275.ursaminor1477</string>
+				<key>bundle-version</key>
+				<string>2.63</string>
+				<key>kind</key>
+				<string>software</string>
+				<key>title</key>
+				<string>Zenith</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
